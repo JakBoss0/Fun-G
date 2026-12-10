@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ขนมครกไทม์</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#2b1d3a;color:#fff;max-width:720px;margin:auto}
+h1{margin:8px 0;color:#ffd166}button,input,select{font:inherit;padding:10px 14px;border-radius:10px;border:0}
+button{background:#ffd166;color:#222;font-weight:700;cursor:pointer}button:disabled,[aria-disabled]{opacity:.5}.ghost{background:#6b5488;color:#fff}.card[data-on]{outline:4px solid #ffd166}
+.shown{border-radius:14px;padding:14px;color:#222;margin:10px 0;text-align:center}.shown b{display:block;font-size:22px;margin:4px 0}.who{margin-bottom:6px}.name{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:800;background:#2b1d3a;color:#ffd166}.name.to{background:#c1121f;color:#fff}
+.trapbox{display:inline-block;width:13px;height:17px;margin-left:4px;background:#ff3b4e;border:1px solid #fff;border-radius:3px;vertical-align:-3px}
+.scroll{max-height:320px;overflow:auto;margin-top:8px;padding:4px}.chain{margin:6px 0}.meta{font-size:13px;opacity:.85}h3{margin:12px 0 4px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.box{background:#3d2b52;border-radius:12px;padding:12px;margin:10px 0}
+.p{padding:8px 10px;border-radius:10px;background:#503a69;font-size:14px}.p.turn{outline:3px solid #ffd166}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.card{border-radius:12px;padding:10px;color:#222;text-align:left;min-height:110px;font-weight:400}
+.action{background:#8ecae6}.trap{background:#ff8fa3}.counter{background:#b7e4a0}
+.card b{display:block;margin-bottom:6px}.log{font-size:13px;opacity:.8;line-height:1.7}.shout{color:#ffd166;font-weight:800}
+#err{color:#ff8fa3}
+</style>
+</head>
+<body>
+<h1>🥞 ขนมครกไทม์</h1>
+<div id="join" class="box">
+  <div class="row"><input id="name" placeholder="ชื่อเล่น" maxlength="16"><input id="code" placeholder="รหัสห้อง" maxlength="4"></div>
+  <div class="row"><button id="create">สร้างห้อง</button><button id="enter">เข้าห้อง</button></div>
+  <div id="err"></div>
+</div>
+<div id="game"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io(), $ = id => document.getElementById(id);
+let S, C = {}, picking = null, ends = 0, chosen = new Set(), pileOpen = false, peek = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = { get(){ try { return JSON.parse(sessionStorage.getItem('kk')) } catch { return null } },
+                set(v){ try { sessionStorage.setItem('kk', JSON.stringify(v)) } catch {} },
+                clear(){ try { sessionStorage.removeItem('kk') } catch {} } };
+const ready = fetch('/cards.json').then(r => r.json()).then(d => C = d);
+
+function home() { S = null; store.clear(); $('game').innerHTML = ''; $('join').hidden = false; $('err').textContent = ''; $('code').value = ''; history.replaceState(null, '', '/'); }
+function join(code, token) {
+  const name = $('name').value;
+  socket.emit('join', { name, code, token }, res => {
+    if (res.error) { if (token) store.clear(); return $('err').textContent = res.error; }
+    store.set(res); $('join').hidden = true;
+  });
+}
+$('create').onclick = () => join('');
+$('enter').onclick = () => $('code').value.trim() ? join($('code').value) : $('err').textContent = 'ใส่รหัสห้อง';
+$('code').value = new URLSearchParams(location.search).get('room') || '';
+socket.on('connect', () => { const s = store.get(); if (s) join(s.code, s.token); });
+socket.on('disconnect', () => { $('join').hidden = false; });
+socket.on('state', async s => {
+  await ready;
+  if (!S?.choice?.yours || !s.choice?.yours) chosen = new Set();
+  if (s.state !== 'play') peek = null;
+  S = s; const c = s.pending || s.choice; if (c) ends = Date.now() + c.msLeft; picking = null; render();
+});
+socket.on('peek', async p => { await ready; peek = p; if (S) render(); });
+
+const face = (id, attrs = '', extra = '') => { const c = C[id]; return `<button class="card ${c.type}" ${attrs}><b>${c.name}</b><small>${c.type.toUpperCase()}</small><br>${c.text}${extra}</button>`; };
+
+// ป้ายชื่อ: คนใช้การ์ดสีเหลือง คนที่โดนสีแดง
+const who = (name, kind = '') => `<span class="name ${kind}">${esc(name)}</span>`;
+
+function render() {
+  const s = S, mine = s.state === 'play' && s.turn === s.you && !s.pending && !s.choice;
+  let h = `<div class="box">ห้อง <b style="font-size:24px">${s.code}</b> <button data-a="copy">คัดลอกลิงก์</button> <button class="ghost" data-a="leave">🏠 กลับหน้าหลัก</button></div><div class="row">`;
+  s.players.forEach((p, i) => h += `<div class="p ${s.state==='play'&&i===s.turn?'turn':''}">${esc(p.name)}${i===s.you?' (คุณ)':''}${p.online?'':' 💤'}${p.skip?' ⏭️':''}<br>🃏 ${p.cards} ${'<i class="trapbox" title="กับดัก"></i>'.repeat(p.traps)}${s.state==='play'&&p.cards===s.goal?'<br><span class="shout">ขนมครกไทม์!</span>':''}</div>`);
+  h += '</div>';
+  if (s.state === 'lobby') {
+    h += s.host ? `<button data-a="start" ${s.players.length<2?'disabled':''}>เริ่มเกม (${s.players.length} คน)</button>` : '<p>รอหัวห้องกดเริ่ม…</p>';
+  } else {
+    if (s.state === 'over') h += `<div class="box shout">🏆 ${esc(s.winner)} ชนะ!<div class="row"><button data-a="lobby">↩️ กลับ Lobby</button>${s.host?'<button data-a="start">เล่นอีกรอบ</button>':''}</div></div>`;
+    if (s.shown) h += `<div class="shown ${C[s.shown.id].type}"><div class="who">${who(s.shown.by)} ${esc(s.shown.note)}${s.shown.to?' '+who(s.shown.to,'to'):''}</div><b>${C[s.shown.id].name}</b>${C[s.shown.id].text}</div>`;
+  }
+  if (s.state === 'play') {
+    const q = s.pending, ch = s.choice;
+    h += `<div class="row meta">ชนะเมื่อเริ่มตาด้วยไพ่ <b>${s.goal}</b> ใบ · ทิศ ${s.dir>0?'➡️':'⬅️'}</div>`;
+    if (q) {
+      h += `<div class="box">${who(q.actor)} เล่น <b>${C[q.id].name}</b>${q.target?' ใส่ '+who(q.target,'to'):''}<div>${C[q.id].text}</div>`;
+      q.counters.forEach(c => h += `<div class="chain">✋ ${who(c.by)} <b>${C[c.id].name}</b> — ${C[c.id].text}</div>`);
+      h += `<div>เหลือเวลาสวน <b id="clock"></b> วิ</div>${q.yourMove?'<div class="row"><button data-a="pass">ไม่สวน</button></div>':''}</div>`;
+    } else if (ch) {
+      h += `<div class="box">${ch.yours?`<b>เลือก ${ch.n} ใบจากกองทิ้ง</b>`:`รอ ${esc(ch.by)} คุ้ยกองทิ้ง`} (<b id="clock"></b> วิ)`;
+      if (ch.yours) h += `<div class="cards scroll">${ch.options.map(c => face(c.id, `data-choose="${c.uid}"${chosen.has(c.uid)?' data-on':''}`)).join('')}</div><div class="row"><button data-a="confirm" ${chosen.size===ch.n?'':'disabled'}>ยืนยัน (${chosen.size}/${ch.n})</button></div>`;
+      h += '</div>';
+    } else {
+      h += `<div class="box">${mine?'<b>ตาคุณ!</b> จั่ว 1 ใบ หรือเล่น Action 1 ใบ (วางกับดักได้ก่อน ไม่เสียตา)':'ตาของ '+esc(s.players[s.turn].name)}<div class="row"><button data-a="draw" ${mine?'':'disabled'}>จั่วการ์ด (กอง ${s.deck})</button>${!s.players[s.turn].online&&s.host?'<button data-a="skip">ข้ามคนที่หลุด</button>':''}</div></div>`;
+    }
+    if (peek) h += `<div class="box">👀 ไพ่ของ ${esc(peek.of)}: ${peek.ids.map(i => C[i].name).join(', ') || 'ไม่มีไพ่'} <button class="ghost" data-a="closepeek">ปิด</button></div>`;
+    h += '<div id="picker"></div>';
+    if (s.traps.length) h += `<h3>🪤 กับดักของคุณ</h3><div class="cards">${s.traps.map(c => face(c.id)).join('')}</div>`;
+    h += '<h3>✋ ไพ่ในมือ</h3><div class="cards">';
+    s.hand.forEach(c => {
+      const type = C[c.id].type;
+      const ok = type === 'counter' ? c.canCounter && q?.yourMove : mine && !(type==='trap' && s.traps.length>=3);
+      h += face(c.id, `data-uid="${c.uid}" ${ok?'':'aria-disabled="true"'}`);
+    });
+    h += '</div>';
+  }
+  if (s.state !== 'lobby') {
+    const top = s.discard[s.discard.length - 1];
+    h += `<div class="box pile"><button data-a="pile">🗑️ กองทิ้ง (${s.discard.length} ใบ) ${pileOpen?'▲':'▼'}</button>${top?` <small>บนสุด: ${C[top.id].name}</small>`:''}`;
+    if (pileOpen) h += `<div class="cards scroll">${[...s.discard].reverse().map(c => face(c.id)).join('') || 'ยังว่าง'}</div>`;
+    h += `</div><div class="box log">${s.log.slice().reverse().map(esc).join('<br>')}</div>`;
+  }
+  const y = [...document.querySelectorAll('.scroll')].map(e => e.scrollTop);
+  $('game').innerHTML = h;
+  document.querySelectorAll('.scroll').forEach((e, i) => e.scrollTop = y[i] || 0);
+}
+
+$('game').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled')) return;
+  const a = b.dataset.a;
+  if (a === 'copy') return navigator.clipboard?.writeText(location.origin + '/?room=' + S.code);
+  if (a === 'leave') { if (S.state === 'play' && !confirm('ออกจากเกมที่กำลังเล่นอยู่?')) return; return socket.emit('leave', null, home); }
+  if (a === 'pile') { pileOpen = !pileOpen; return render(); }
+  if (a === 'closepeek') { peek = null; return render(); }
+  if (a === 'confirm') return socket.emit('choose', { uids: [...chosen] });
+  if (a) return socket.emit(a);
+  if (b.dataset.choose) { const u = +b.dataset.choose; chosen.has(u) ? chosen.delete(u) : chosen.size < S.choice.n ? chosen.add(u) : S.choice.n === 1 && (chosen = new Set([u])); return render(); }
+  if (b.dataset.target) return socket.emit('play', { uid: picking, target: +b.dataset.target });
+  const card = S.hand.find(c => c.uid === +b.dataset.uid); if (!card) return;
+  const info = C[card.id];
+  if (info.type === 'counter') return socket.emit('counter', { uid: card.uid });
+  if (!info.target) return socket.emit('play', { uid: card.uid });
+  picking = card.uid;
+  $('picker').innerHTML = `<div class="box">ใช้ <b>${info.name}</b> (${info.text}) ใส่ใคร?<div class="row">${S.players.map((p,i)=>i===S.you?'':`<button data-target="${i}">${esc(p.name)}</button>`).join('')}</div></div>`;
+  $('picker').scrollIntoView({ block: 'center' });
+};
+setInterval(() => { const c = $('clock'); if (c) c.textContent = Math.max(0, Math.ceil((ends - Date.now()) / 1000)); }, 200);
+</script>
+</body>
+</html>
