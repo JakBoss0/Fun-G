@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ขนมครกไทม์</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#2b1d3a;color:#fff;max-width:720px;margin:auto}
+h1{margin:8px 0;color:#ffd166}button,input,select{font:inherit;padding:10px 14px;border-radius:10px;border:0}
+button{background:#ffd166;color:#222;font-weight:700;cursor:pointer}button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.box{background:#3d2b52;border-radius:12px;padding:12px;margin:10px 0}
+.p{padding:8px 10px;border-radius:10px;background:#503a69;font-size:14px}.p.turn{outline:3px solid #ffd166}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.card{border-radius:12px;padding:10px;color:#222;text-align:left;min-height:110px;font-weight:400}
+.action{background:#8ecae6}.trap{background:#ff8fa3}.counter{background:#b7e4a0}
+.card b{display:block;margin-bottom:6px}.log{font-size:13px;opacity:.8;line-height:1.7}.shout{color:#ffd166;font-weight:800}
+#err{color:#ff8fa3}
+</style>
+</head>
+<body>
+<h1>🥞 ขนมครกไทม์</h1>
+<div id="join" class="box">
+  <div class="row"><input id="name" placeholder="ชื่อเล่น" maxlength="16"><input id="code" placeholder="รหัสห้อง" maxlength="4"></div>
+  <div class="row"><button id="create">สร้างห้อง</button><button id="enter">เข้าห้อง</button></div>
+  <div id="err"></div>
+</div>
+<div id="game"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io(), $ = id => document.getElementById(id);
+let S, picking = null, ends = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = { get(){ try { return JSON.parse(sessionStorage.getItem('kk')) } catch { return null } },
+                set(v){ try { sessionStorage.setItem('kk', JSON.stringify(v)) } catch {} } };
+
+function join(code, token) {
+  const name = $('name').value;
+  socket.emit('join', { name, code, token }, res => {
+    if (res.error) return $('err').textContent = res.error;
+    store.set(res); $('join').hidden = true;
+  });
+}
+$('create').onclick = () => join('');
+$('enter').onclick = () => $('code').value.trim() ? join($('code').value) : $('err').textContent = 'ใส่รหัสห้อง';
+$('code').value = new URLSearchParams(location.search).get('room') || '';
+socket.on('connect', () => { const s = store.get(); if (s) join(s.code, s.token); });
+socket.on('disconnect', () => { $('join').hidden = false; });
+socket.on('state', s => { S = s; if (s.pending) ends = Date.now() + s.pending.msLeft; picking = null; render(); });
+
+function render() {
+  const s = S, mine = s.state === 'play' && s.turn === s.you && !s.pending;
+  let h = `<div class="box">ห้อง <b style="font-size:24px">${s.code}</b> <button data-a="copy">คัดลอกลิงก์ชวนเพื่อน</button></div><div class="row">`;
+  s.players.forEach((p, i) => h += `<div class="p ${s.state==='play'&&i===s.turn?'turn':''}">${esc(p.name)}${i===s.you?' (คุณ)':''}${p.online?'':' 💤'}<br>🃏 ${p.cards} · 🪤 ${p.traps}${s.state==='play'&&p.cards===s.win?'<br><span class="shout">ขนมครกไทม์!</span>':''}</div>`);
+  h += '</div>';
+  if (s.state !== 'play') {
+    if (s.winner) h += `<div class="box shout">🏆 ${esc(s.winner)} ชนะ!</div>`;
+    h += s.host ? `<button data-a="start" ${s.players.length<2?'disabled':''}>${s.winner?'เล่นอีกรอบ':'เริ่มเกม'} (${s.players.length} คน)</button>` : '<p>รอหัวห้องกดเริ่ม…</p>';
+  } else {
+    const q = s.pending;
+    if (q) {
+      h += `<div class="box"><b>${esc(q.actor)}</b> เล่น <b>${q.card.name}</b>${q.target?' ใส่ '+esc(q.target):''} — ${q.card.text}`;
+      q.counters.forEach(c => h += `<div>✋ ${esc(c.by)}: ${c.name}</div>`);
+      h += `<div>เหลือเวลาสวน <b id="clock"></b> วิ</div>${q.yourMove?'<div class="row"><button data-a="pass">ไม่สวน</button></div>':''}</div>`;
+    } else {
+      h += `<div class="box">${mine?'<b>ตาคุณ!</b> จั่ว 1 ใบ หรือเล่น Action / วางกับดัก 1 ใบ':'ตาของ '+esc(s.players[s.turn].name)}<div class="row"><button data-a="draw" ${mine?'':'disabled'}>จั่วการ์ด (กอง ${s.deck})</button>${!s.players[s.turn].online&&s.host?'<button data-a="skip">ข้ามคนที่หลุด</button>':''}</div></div>`;
+    }
+    if (s.traps.length) h += `<p>กับดักของคุณ: ${s.traps.map(c => c.name).join(', ')}</p>`;
+    h += '<div id="picker"></div><div class="cards">';
+    s.hand.forEach(c => {
+      const ok = c.type === 'counter' ? q && q.yourMove && !(c.id==='mine' && q.counters.length) : mine && !(c.type==='trap' && s.traps.length>=3);
+      h += `<button class="card ${c.type}" data-uid="${c.uid}" ${ok?'':'disabled'}><b>${c.name}</b><small>${c.type.toUpperCase()}</small><br>${c.text}</button>`;
+    });
+    h += '</div>';
+  }
+  h += `<div class="box log">${s.log.slice().reverse().map(esc).join('<br>')}</div>`;
+  $('game').innerHTML = h;
+}
+
+$('game').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'copy') return navigator.clipboard?.writeText(location.origin + '/?room=' + S.code);
+  if (a) return socket.emit(a);
+  if (b.dataset.target) return socket.emit('play', { uid: picking, target: +b.dataset.target });
+  const card = S.hand.find(c => c.uid === +b.dataset.uid); if (!card) return;
+  if (card.type === 'counter') return socket.emit('counter', { uid: card.uid });
+  if (!card.target) return socket.emit('play', { uid: card.uid });
+  picking = card.uid;
+  $('picker').innerHTML = `<div class="box">ใช้ "${card.name}" ใส่ใคร?<div class="row">${S.players.map((p,i)=>i===S.you?'':`<button data-target="${i}">${esc(p.name)}</button>`).join('')}</div></div>`;
+  $('picker').scrollIntoView({ block: 'center' });
+};
+setInterval(() => { const c = $('clock'); if (c) c.textContent = Math.max(0, Math.ceil((ends - Date.now()) / 1000)); }, 200);
+</script>
+</body>
+</html>
