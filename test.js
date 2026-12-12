@@ -92,7 +92,7 @@ console.log('ผ่าน');
   x = set('ล้างกระดาน เริ่มใหม่'); x.play(); assert(x.r.players.every(p => p.hand.length === 3 && !p.traps.length)); assert.strictEqual(total(x.r), 227);
   x = set('แจ็คพอตแตก'); let n = x.me.hand.length; x.play(); assert.strictEqual(x.me.hand.length, n + 4);
   x = set('ระเบิดคลังแสง'); x.play(); assert(x.r.players.every(p => p === x.me || !p.hand.length));
-  x = set('ฮุบกิจการ'); n = x.me.hand.length; x.play(); assert.strictEqual(x.me.hand.length, n - 1 + 3); assert.strictEqual(x.other.hand.length, 0);
+  x = set('ฮุบกิจการ'); n = x.me.hand.length; const stolen = x.other.hand.length; x.play(); assert.strictEqual(x.me.hand.length, n - 1 + stolen); assert.strictEqual(x.other.hand.length, 0);
   console.log('การ์ดทอง 5 ใบ: ผ่าน');
 }
 

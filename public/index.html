@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@1,900&display=swap">
 <title>ขนมครกไทม์</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#2b1d3a;color:#fff;max-width:720px;margin:auto}
@@ -34,11 +35,65 @@ button.back:not([disabled]){outline:4px solid #ffd166;animation:pulse 1.2s infin
 .flip>div{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .front{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;font-size:16px;box-shadow:0 12px 40px #000b}.flip .front b{font-size:24px}
 .gold{background:linear-gradient(135deg,#fff3b0,#ffc300 45%,#fff0a0 60%,#d89a00)!important;color:#3a2500!important;box-shadow:0 0 0 2px #fff7cc,0 0 16px #ffc300}
-.mouth{background:#ffb454}.trapcell{display:flex;flex-direction:column;gap:6px}.trapcell .card{flex:1;cursor:default}
+.mouth{background:#ffb454}.trapcell{display:flex;flex-direction:column;gap:6px}.trapcell .card{flex:none;cursor:default}
 .prompt{position:fixed;left:8px;right:8px;bottom:8px;max-width:690px;margin:auto;z-index:40;max-height:60vh;overflow:auto}.prompt .box{border:2px solid #ffd166;box-shadow:0 8px 30px #000a;margin:6px 0}
 .roll{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:300px;padding:16px;border-radius:18px;background:#1a0f26ee;border:2px solid #ffd166;text-align:center;z-index:60;pointer-events:none}
 .dice{display:flex;justify-content:center;align-items:center;gap:20px}.die{font-size:88px;line-height:1.1;display:inline-block}
 .coin{width:96px;height:96px;margin:8px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc300 60%,#b87f00);color:#3a2500;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800}.result{font-size:20px;font-weight:800;margin-top:8px}
+/* ---------- เลย์เอาต์มือถือ / แท็บเล็ต / คอม ---------- */
+html{-webkit-text-size-adjust:100%}
+.log,.meta{font-size:14px}
+body{line-height:1.45;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,.card{touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{font-size:14px}.card b{font-size:16px}.card small{font-size:13px}
+.layout{display:flex;flex-direction:column}
+.col{display:contents}
+.u-head{order:1}.u-players{order:2}.board{order:3}.u-status{order:4}.u-traps{order:5}.u-hand{order:6}.u-pile{order:7}.u-log{order:9}
+.prompt{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+@media (hover:hover){button:not(:disabled):not([aria-disabled]):hover{filter:brightness(1.1)}}
+@media (prefers-reduced-motion:reduce){button.back:not([disabled]){animation:none}}
+@media (min-width:600px) and (max-width:999.98px){
+  body{max-width:none}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 16px;align-items:start}
+  .col{display:flex;flex-direction:column;min-width:0}
+  .u-head{grid-column:1/-1}
+  .center{grid-column:1;grid-row:2/4}.left{grid-column:2;grid-row:2}.right{grid-column:2;grid-row:3}
+  .u-hand .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .prompt{max-width:560px}
+}
+@media (min-width:1000px){
+  body{max-width:1340px}
+  #join{max-width:520px;margin:20px auto}
+  .layout{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:0 16px;align-items:start}
+  .col{display:flex;flex-direction:column;min-width:0}
+  .u-head{grid-column:1/-1;grid-row:1}
+  .left{grid-column:1;grid-row:2}.center{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+  .players{flex-direction:column;flex-wrap:nowrap}.players .p{width:100%}
+  .u-hand .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .right .card{max-width:210px}
+  .right .cards{grid-template-columns:1fr}
+  .u-pile .cards{grid-template-columns:repeat(2,minmax(0,1fr));max-height:calc(100dvh - 330px);min-height:240px}
+  .slot{max-width:150px}.pilebtn{display:none}.half{padding:8px}
+  .prompt{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100vw - 640px))}
+}
+/* ---------- โครงการ์ดมาตรฐาน 3:4 กรอบสีตามประเภท ---------- */
+.card.card{--c:#1a9bff;aspect-ratio:3/4;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:center;font-weight:400;position:relative;background:#fff!important;color:#111!important;border:6px solid var(--c);border-radius:20px;container-type:inline-size;box-shadow:none!important}
+.card.trap{--c:#ff3030}.card.counter{--c:#86d957}.card.mouth{--c:#ff9f1c}.card.gold{--c:#ffc300}
+.card.gold.gold{background:linear-gradient(160deg,#fffbe0,#ffe27a)!important;box-shadow:0 0 0 2px #fff7cc,0 0 14px #ffc300!important}
+.card .cn{padding:6px 6px 2px;font-family:'Prompt',system-ui,sans-serif;font-weight:900;font-style:italic;font-size:max(16px,12cqw);line-height:1.25;color:var(--c);-webkit-text-stroke:max(2.5px,1.8cqw) #000;paint-order:stroke fill;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ct{padding:2px 8px;font-size:max(13px,7.2cqw);font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .art{position:relative;flex:1 1 0;min-height:36px;margin:2px 8px 0;display:flex;align-items:center;justify-content:center;font-size:max(30px,20cqw);overflow:hidden;border-radius:10px}
+.card .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .art i{position:absolute;right:2px;top:0;font-size:12px;font-style:normal;opacity:.55}
+.card .cf{display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px 3px;gap:4px}
+.card .no{font-size:12px;color:#777;font-weight:700}
+.card .tl{font-family:'Prompt',system-ui,sans-serif;font-style:italic;font-weight:900;font-size:max(15px,12cqw);line-height:1.1;color:#fff;-webkit-text-stroke:max(2px,1.4cqw) var(--c);paint-order:stroke fill;white-space:nowrap}
+.card.slot{max-width:170px}
+.stage{overflow:visible}.stagewho{position:absolute;left:0;right:0;top:-40px;text-align:center}
+.zoombg{position:fixed;inset:0;z-index:80;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.card.big{width:min(320px,80vw)}.card.big .ct{-webkit-line-clamp:none;overflow:visible}.card.big .cn{-webkit-line-clamp:3}
+.zoomhint{opacity:.8;font-size:14px}
 </style>
 </head>
 <body>
@@ -52,12 +107,13 @@ button.back:not([disabled]){outline:4px solid #ffd166;animation:pulse 1.2s infin
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io(), $ = id => document.getElementById(id);
-let S, C = {}, picking = null, ends = 0, chosen = new Set(), catching = null, replacing = null, pileOpen = false, peek = null;
+let zoomId = null, S, C = {}, picking = null, ends = 0, chosen = new Set(), catching = null, replacing = null, pileOpen = false, peek = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = { get(){ try { return JSON.parse(sessionStorage.getItem('kk')) } catch { return null } },
                 set(v){ try { sessionStorage.setItem('kk', JSON.stringify(v)) } catch {} },
                 clear(){ try { sessionStorage.removeItem('kk') } catch {} } };
-const ready = fetch('/cards.json').then(r => r.json()).then(d => C = d);
+let ART = {};
+const ready = Promise.all([fetch('/cards.json').then(r => r.json()), fetch('/art.json').then(r => r.json()).catch(() => ({}))]).then(([d, a]) => { C = d; ART = a; });
 
 function home() { S = null; store.clear(); $('game').innerHTML = ''; $('join').hidden = false; $('err').textContent = ''; $('code').value = ''; history.replaceState(null, '', '/'); }
 function join(code, token) {
@@ -84,7 +140,13 @@ socket.on('state', async s => {
 socket.on('peek', async p => { await ready; peek = p; if (S) render(); });
 
 const kind = c => c.type + (c.gold ? ' gold' : '') + (c.mouth ? ' mouth' : '');
-const face = (id, attrs = '', extra = '') => { const c = C[id]; return `<button class="card ${kind(c)}" ${attrs}><b>${c.name}</b><small>${c.gold?'★ ':''}${c.mouth?'🚨 ปากพาจน':c.type.toUpperCase()}</small><br>${c.text}${extra}</button>`; };
+const TYPE_LABEL = c => c.mouth ? 'ปากพาจน' : c.gold ? '★ ทอง' : c.type === 'trap' ? 'TRAP' : c.type === 'counter' ? 'COUNTER' : 'ACTION';
+// การ์ดทุกใบโครงเดียวกัน: ชื่อ / รูป / ความสามารถ / แถบประเภท  (ไม่มีรูปใช้ไอคอน)
+function cardInner(id, zoom = true) {
+  const c = C[id], file = ART[c.no] || ART[c.name];
+  return `<div class="cn">${c.name}</div><div class="ct">${c.text}</div><div class="art" ${zoom ? 'data-zoom="' + id + '"' : ''}><span>${c.icon}</span>${file ? `<img src="/art/${encodeURIComponent(file)}" alt="" loading="lazy" draggable="false">` : ''}${zoom ? '<i>🔍</i>' : ''}</div><div class="cf"><span class="no">${c.no}</span><span class="tl">${TYPE_LABEL(c)}</span></div>`;
+}
+const face = (id, attrs = '') => `<button class="card ${kind(C[id])}" ${attrs}>${cardInner(id, !/data-(choose|replace)/.test(attrs))}</button>`;
 
 // ป้ายชื่อ: คนใช้การ์ดสีเหลือง คนที่โดนสีแดง
 const who = (name, kind = '') => `<span class="name ${kind}">${esc(name)}</span>`;
@@ -93,7 +155,7 @@ const who = (name, kind = '') => `<span class="name ${kind}">${esc(name)}</span>
 function board(s, mine) {
   const q = s.pending, last = q ? (q.counters.at(-1)?.id || q.id) : s.discard.at(-1)?.id, c = last && C[last];
   return `<div class="board"><div class="half">กองจั่ว (${s.deck})<button id="deck" class="slot back" data-a="draw" aria-label="จั่วการ์ด" ${mine?'':'disabled'}></button></div>
-    <div class="half"><button class="ghost" data-a="pile">กองทิ้ง (${s.discard.length}) ${pileOpen?'▲':'▼'}</button><div id="pile" class="slot ${c ? 'face '+kind(c) : 'empty'}">${c ? `<small>${c.gold?'★ ':''}${c.mouth?'🚨 ปากพาจน':c.type.toUpperCase()}</small><b>${c.name}</b>${c.text}` : 'ยังว่าง'}</div></div></div>`;
+    <div class="half"><button class="ghost pilebtn" data-a="pile">กองทิ้ง (${s.discard.length}) ${pileOpen?'▲':'▼'}</button><div id="pile" class="slot ${c ? 'card '+kind(c) : 'empty'}">${c ? cardInner(last) : 'ยังว่าง'}</div></div></div>`;
 }
 
 // ---------- อนิเมชั่น ----------
@@ -119,7 +181,7 @@ function showPlayed(shown) {
   document.querySelector('.stage')?.remove();
   const c = C[shown.id], el = document.createElement('div');
   el.className = 'stage';
-  el.innerHTML = `<div class="flip"><div class="back"></div><div class="front face ${kind(c)}"><div>${who(shown.by)} ${esc(shown.note)}${shown.to?' '+who(shown.to,'to'):''}</div><b>${c.name}</b><div>${c.text}</div></div></div>`;
+  el.innerHTML = `<div class="stagewho">${who(shown.by)} ${esc(shown.note)}${shown.to?' '+who(shown.to,'to'):''}</div><div class="flip"><div class="back"></div><div class="front card ${kind(c)}">${cardInner(shown.id, false)}</div></div>`;
   document.body.append(el);
   el.firstChild.animate([{ transform:'translateY(260px) scale(.3) rotateY(0)' }, { transform:'translateY(0) scale(1) rotateY(0)', offset:.4 }, { transform:'rotateY(180deg)' }], { duration:750, fill:'forwards', easing:'ease-out' });
   el.animate([{ opacity:1 }, { opacity:1, offset:.85 }, { opacity:0 }], { duration:2200, fill:'forwards' }).onfinish = () => el.remove();
@@ -187,56 +249,64 @@ function prompts(s) {
 }
 setInterval(() => document.querySelectorAll('[data-until]').forEach(e => e.textContent = Math.max(0, Math.ceil((e.dataset.until - Date.now()) / 1000))), 250);
 
+const wide = matchMedia('(min-width:1000px)');
+wide.addEventListener?.('change', () => S && render());
+
 function render() {
   const s = S, mine = s.state === 'play' && s.turn === s.you && !s.pending && !s.choice && !s.offer;
-  let h = `<div class="box">ห้อง <b style="font-size:24px">${s.code}</b> <button data-a="copy">คัดลอกลิงก์</button> <button class="ghost" data-a="leave">🏠 กลับหน้าหลัก</button></div><div class="row">`;
-  s.players.forEach((p, i) => h += `<div data-p="${esc(p.name)}" class="p ${s.state==='play'&&i===s.turn?'turn':''}">${esc(p.name)}${i===s.you?' (คุณ)':''}${p.online?'':' 💤'}${p.skip?' ⏭️':''}${p.bet?' 📣 ลุ้นชนะ':''}<br>🃏 ${p.cards} ${'<i class="trapbox" title="กับดัก"></i>'.repeat(p.traps)}${s.state==='play'&&p.cards===s.goal?'<br><span class="shout">ขนมครกไทม์!</span>':''}</div>`);
-  h += '</div>';
-  if (s.state !== 'lobby') h += board(s, mine);
+  const q = s.pending, ch = s.choice, playing = s.state === 'play';
+  const head = `<div class="box u-head">ห้อง <b style="font-size:24px">${s.code}</b> <button data-a="copy">คัดลอกลิงก์</button> <button class="ghost" data-a="leave">🏠 กลับหน้าหลัก</button></div>`;
+  let players = '<div class="row players u-players">';
+  s.players.forEach((p, i) => players += `<div data-p="${esc(p.name)}" class="p ${s.state==='play'&&i===s.turn?'turn':''}">${esc(p.name)}${i===s.you?' (คุณ)':''}${p.online?'':' 💤'}${p.skip?' ⏭️':''}${p.bet?' 📣 ลุ้นชนะ':''}<br>🃏 ${p.cards} ${'<i class="trapbox" title="กับดัก"></i>'.repeat(p.traps)}${s.state==='play'&&p.cards===s.goal?'<br><span class="shout">ขนมครกไทม์!</span>':''}</div>`);
+  players += '</div>';
+  const boardH = s.state !== 'lobby' ? board(s, mine) : '';
+  let st = '';
   if (s.state === 'lobby') {
-    h += s.host ? `<button data-a="start" ${s.players.length<2?'disabled':''}>เริ่มเกม (${s.players.length} คน)</button>` : '<p>รอหัวห้องกดเริ่ม…</p>';
+    st += s.host ? `<button data-a="start" ${s.players.length<2?'disabled':''}>เริ่มเกม (${s.players.length} คน)</button>` : '<p>รอหัวห้องกดเริ่ม…</p>';
   } else {
-    if (s.state === 'over') h += `<div class="box shout">🏆 ${esc(s.winner)} ชนะ!<div class="row"><button data-a="lobby">↩️ กลับ Lobby</button>${s.host?'<button data-a="start">เล่นอีกรอบ</button>':''}</div></div>`;
-    if (s.shown) h += `<div class="shown ${kind(C[s.shown.id])}"><div class="who">${who(s.shown.by)} ${esc(s.shown.note)}${s.shown.to?' '+who(s.shown.to,'to'):''}</div><b>${C[s.shown.id].name}</b></div>`;
+    if (s.state === 'over') st += `<div class="box shout">🏆 ${esc(s.winner)} ชนะ!<div class="row"><button data-a="lobby">↩️ กลับ Lobby</button>${s.host?'<button data-a="start">เล่นอีกรอบ</button>':''}</div></div>`;
+    if (s.shown) st += `<div class="shown ${kind(C[s.shown.id])}"><div class="who">${who(s.shown.by)} ${esc(s.shown.note)}${s.shown.to?' '+who(s.shown.to,'to'):''}</div><b>${C[s.shown.id].name}</b></div>`;
   }
-  if (s.state === 'play') {
-    const q = s.pending, ch = s.choice;
-    h += `<div class="row meta">ชนะเมื่อเริ่มตาด้วยไพ่ <b>${s.goal}</b> ใบ · ทิศ ${s.dir>0?'➡️':'⬅️'}</div>`;
+  if (playing) {
+    st += `<div class="row meta">ชนะเมื่อเริ่มตาด้วยไพ่ <b>${s.goal}</b> ใบ · ทิศ ${s.dir>0?'➡️':'⬅️'}</div>`;
     if (q) {
-      h += `<div class="box">${who(q.actor)} เล่น <b>${C[q.id].name}</b>${q.target?' ใส่ '+who(q.target,'to'):''}<div>${C[q.id].text}</div>`;
-      q.counters.forEach(c => h += `<div class="chain">✋ ${who(c.by)} <b>${C[c.id].name}</b> — ${C[c.id].text}</div>`);
-      h += `<div>เหลือเวลาสวน <b id="clock"></b> วิ</div>${q.yourMove?'<div class="row"><button data-a="pass">ไม่สวน</button></div>':''}</div>`;
+      st += `<div class="box">${who(q.actor)} เล่น <b>${C[q.id].name}</b>${q.target?' ใส่ '+who(q.target,'to'):''}<div>${C[q.id].text}</div>`;
+      q.counters.forEach(c => st += `<div class="chain">✋ ${who(c.by)} <b>${C[c.id].name}</b> — ${C[c.id].text}</div>`);
+      st += `<div>เหลือเวลาสวน <b id="clock"></b> วิ</div>${q.yourMove?'<div class="row"><button data-a="pass">ไม่สวน</button></div>':''}</div>`;
     } else if (ch) {
-      h += `<div class="box">${ch.yours?`<b>เลือก ${ch.n} ใบจากกองทิ้ง</b>`:`รอ ${esc(ch.by)} คุ้ยกองทิ้ง`} (<b id="clock"></b> วิ)`;
-      if (ch.yours) h += `<div class="cards scroll">${ch.options.map(c => face(c.id, `data-choose="${c.uid}"${chosen.has(c.uid)?' data-on':''}`)).join('')}</div><div class="row"><button data-a="confirm" ${chosen.size===ch.n?'':'disabled'}>ยืนยัน (${chosen.size}/${ch.n})</button></div>`;
-      h += '</div>';
+      st += `<div class="box">${ch.yours?`<b>เลือก ${ch.n} ใบจากกองทิ้ง</b>`:`รอ ${esc(ch.by)} คุ้ยกองทิ้ง`} (<b id="clock"></b> วิ)`;
+      if (ch.yours) st += `<div class="cards scroll">${ch.options.map(c => face(c.id, `data-choose="${c.uid}"${chosen.has(c.uid)?' data-on':''}`)).join('')}</div><div class="row"><button data-a="confirm" ${chosen.size===ch.n?'':'disabled'}>ยืนยัน (${chosen.size}/${ch.n})</button></div>`;
+      st += '</div>';
     } else {
-      h += `<div class="box">${mine?'<b>ตาคุณ!</b> จั่ว 1 ใบ หรือเล่น Action 1 ใบ (วางกับดักได้ก่อน ไม่เสียตา)':'ตาของ '+esc(s.players[s.turn].name)}${mine?'<div>แตะกองการ์ดด้านซ้ายเพื่อจั่ว</div>':''}<div class="row">${!s.players[s.turn].online&&s.host?'<button data-a="skip">ข้ามคนที่หลุด</button>':''}</div></div>`;
+      st += `<div class="box">${mine?'<b>ตาคุณ!</b> จั่ว 1 ใบ หรือเล่น Action 1 ใบ (วางกับดักได้ก่อน ไม่เสียตา)':'ตาของ '+esc(s.players[s.turn].name)}${mine?'<div>แตะกองจั่วเพื่อจั่ว</div>':''}<div class="row">${!s.players[s.turn].online&&s.host?'<button data-a="skip">ข้ามคนที่หลุด</button>':''}</div></div>`;
     }
-    if (peek) h += `<div class="box">👀 ไพ่ของ ${esc(peek.of)}: ${peek.ids.map(i => C[i].name).join(', ') || 'ไม่มีไพ่'} <button class="ghost" data-a="closepeek">ปิด</button></div>`;
-    h += '<div id="picker"></div>';
-    if (replacing) h += `<div class="box">กับดักเต็มแล้ว แตะใบที่จะ<b>ทิ้ง</b>เพื่อแทนด้วยใบใหม่<div class="cards">${s.traps.map(c => face(c.id, `data-replace="${c.uid}"`)).join('')}</div><div class="row"><button class="ghost" data-a="cancel">ยกเลิก</button></div></div>`;
-    if (catching) h += `<div class="box">ใครเผลอ?<div class="row">${s.players.map((p,i)=>i===s.you?'':`<button data-victim="${i}">${esc(p.name)}</button>`).join('')}<button class="ghost" data-a="cancel">ยกเลิก</button></div></div>`;
-    if (s.traps.length) h += `<h3>🪤 กับดักของคุณ</h3><div class="cards">${s.traps.map(c => `<div class="trapcell">${face(c.id, 'tabindex="-1"')}${C[c.id].mouth?`<button data-catch="${c.uid}" ${s.accuse?'disabled':''}>🚨 จับได้!</button>`:''}</div>`).join('')}</div>`;
-    h += '<h3>✋ ไพ่ในมือ</h3><div class="cards">';
+    if (peek) st += `<div class="box">👀 ไพ่ของ ${esc(peek.of)}: ${peek.ids.map(i => C[i].name).join(', ') || 'ไม่มีไพ่'} <button class="ghost" data-a="closepeek">ปิด</button></div>`;
+    st += '<div id="picker"></div>';
+    if (replacing) st += `<div class="box">กับดักเต็มแล้ว แตะใบที่จะ<b>ทิ้ง</b>เพื่อแทนด้วยใบใหม่<div class="cards">${s.traps.map(c => face(c.id, `data-replace="${c.uid}"`)).join('')}</div><div class="row"><button class="ghost" data-a="cancel">ยกเลิก</button></div></div>`;
+    if (catching) st += `<div class="box">ใครเผลอ?<div class="row">${s.players.map((p,i)=>i===s.you?'':`<button data-victim="${i}">${esc(p.name)}</button>`).join('')}<button class="ghost" data-a="cancel">ยกเลิก</button></div></div>`;
+  }
+  let traps = '', hand = '';
+  if (playing) {
+    if (s.traps.length) traps = `<section class="u-traps"><h3>🪤 กับดักของคุณ</h3><div class="cards">${s.traps.map(c => `<div class="trapcell">${face(c.id, 'tabindex="-1"')}${C[c.id].mouth?`<button data-catch="${c.uid}" ${s.accuse?'disabled':''}>🚨 จับได้!</button>`:''}</div>`).join('')}</div></section>`;
+    hand = '<section class="u-hand"><h3>✋ ไพ่ในมือ</h3><div class="cards">';
     s.hand.forEach(c => {
       const type = C[c.id].type;
       const ok = type === 'counter' ? c.canCounter && q?.yourMove : mine && !(type==='trap' && s.traps.length>=3 && !s.canReplace);
-      h += face(c.id, `data-uid="${c.uid}" ${ok?'':'aria-disabled="true"'}`);
+      hand += face(c.id, `data-uid="${c.uid}" ${ok?'':'aria-disabled="true"'}`);
     });
-    h += '</div>';
+    hand += '</div></section>';
   }
-  if (s.state !== 'lobby') {
-    if (pileOpen) h += `<div class="box">กองทิ้งทั้งหมด (${s.discard.length} ใบ)<div class="cards scroll">${[...s.discard].reverse().map(c => face(c.id)).join('') || 'ยังว่าง'}</div></div>`;
-    h += `<div class="box log">${s.log.slice().reverse().map(esc).join('<br>')}</div>`;
-  }
-  if (s.state === 'play') h += prompts(s);
+  const pile = s.state !== 'lobby' && (pileOpen || wide.matches) ? `<div class="box u-pile">กองทิ้งทั้งหมด (${s.discard.length} ใบ)<div class="cards scroll">${[...s.discard].reverse().map(c => face(c.id)).join('') || 'ยังว่าง'}</div></div>` : '';
+  const log = s.state !== 'lobby' ? `<div class="box log u-log">${s.log.slice().reverse().map(esc).join('<br>')}</div>` : '';
   const y = [...document.querySelectorAll('.scroll')].map(e => e.scrollTop);
-  $('game').innerHTML = h;
+  $('game').innerHTML = `<div class="layout">${head}<div class="col left">${players}${log}</div><div class="col center">${boardH}<div class="u-status">${st}</div>${hand}</div><div class="col right">${traps}${pile}</div></div>${playing ? prompts(s) : ''}${zoomId ? `<div class="zoombg"><div class="card big ${kind(C[zoomId])}">${cardInner(zoomId, false)}</div><div class="zoomhint">แตะที่ว่างเพื่อปิด</div></div>` : ''}`;
   document.querySelectorAll('.scroll').forEach((e, i) => e.scrollTop = y[i] || 0);
 }
 
 $('game').onclick = e => {
+  if (e.target.closest('.zoombg')) { zoomId = null; return render(); }
+  const z = e.target.closest('[data-zoom]');
+  if (z) { zoomId = z.dataset.zoom; return render(); }
   const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled')) return;
   const a = b.dataset.a;
   if (a === 'copy') return navigator.clipboard?.writeText(location.origin + '/?room=' + S.code);

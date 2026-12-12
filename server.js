@@ -8,7 +8,17 @@ const app = express();
 app.use(express.static(__dirname + '/public'));
 const server = http.createServer(app);
 const io = new Server(server);
-app.get('/cards.json', (req, res) => res.json(Object.fromEntries(G.CARDS.map(c => [c.id, { name: c.name, type: c.type, text: c.text, target: !!c.target, gold: !!c.gold, mouth: c.on === 'mouth' }]))));
+const VERB_ICON = { draw:'🃏', drop:'🗑️', dropType:'🚫', take:'🫳', takeType:'🫳', give:'🎁', breakTrap:'💣', grabTrap:'🪤', popTrap:'📦', swap:'🔄', redraw:'♻️', trim:'✂️', fill:'🍱', peek:'👀', rotate:'🔁', dig:'⛏️', digGive:'⛏️', digTop:'⛏️', digSet:'⛏️', salvage:'🗑️', reshuffle:'🔀', extraTurn:'⏩', again:'⏩', skip:'⏭️', reverse:'↩️', goal:'🎯', goalReset:'🎯', duel:'🎲', duelTake:'🎲', duelDrop:'🎲', zeroBet:'📣', wipe:'💥', seize:'🦹', restart:'🔄' };
+const STOP_ICON = { cancel:'🛡️', keep:'🧲', return:'↩️', reflect:'🪞', redirect:'↪️' };
+const iconOf = c => c.on === 'mouth' ? '🚨' : c.type === 'counter' ? STOP_ICON[c.stop] : c.type === 'trap' ? (VERB_ICON[c.fx[0]?.[0]] || '🪤') : (VERB_ICON[c.fx[0]?.[0]] || '✨');
+app.get('/cards.json', (req, res) => res.json(Object.fromEntries(G.CARDS.map((c, i) => [c.id, { no: i + 1, name: c.name, type: c.type, text: c.text, target: !!c.target, gold: !!c.gold, mouth: c.on === 'mouth', icon: iconOf(c) }]))));
+// รายชื่อรูปการ์ดใน public/art  (ชื่อไฟล์ = ชื่อการ์ด)
+const fs = require('fs');
+app.get('/art.json', (req, res) => {
+  let files = [];
+  try { files = fs.readdirSync(__dirname + '/public/art').filter(f => /\.(jpe?g|png|webp)$/i.test(f)); } catch {}
+  res.set('Cache-Control', 'no-store').json(Object.fromEntries(files.map(f => [f.replace(/\.[^.]+$/, ''), f])));
+});
 
 const MAX_PLAYERS = 8;
 const WINDOW_MS = Number(process.env.WINDOW_MS || 12000);
