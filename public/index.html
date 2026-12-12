@@ -33,7 +33,7 @@ button.back:not([disabled]){outline:4px solid #ffd166;animation:pulse 1.2s infin
 .stage{left:50%;top:42%;width:210px;height:280px;margin:-140px 0 0 -105px;perspective:900px}
 .flip{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .flip>div{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.flip .front{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;font-size:16px;box-shadow:0 12px 40px #000b}.flip .front b{font-size:24px}
+.flip>.front.card{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto}.flip .front{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;font-size:16px;box-shadow:0 12px 40px #000b}.flip .front b{font-size:24px}
 .gold{background:linear-gradient(135deg,#fff3b0,#ffc300 45%,#fff0a0 60%,#d89a00)!important;color:#3a2500!important;box-shadow:0 0 0 2px #fff7cc,0 0 16px #ffc300}
 .mouth{background:#ffb454}.trapcell{display:flex;flex-direction:column;gap:6px}.trapcell .card{flex:none;cursor:default}
 .prompt{position:fixed;left:8px;right:8px;bottom:8px;max-width:690px;margin:auto;z-index:40;max-height:60vh;overflow:auto}.prompt .box{border:2px solid #ffd166;box-shadow:0 8px 30px #000a;margin:6px 0}
@@ -183,7 +183,7 @@ function showPlayed(shown) {
   el.className = 'stage';
   el.innerHTML = `<div class="stagewho">${who(shown.by)} ${esc(shown.note)}${shown.to?' '+who(shown.to,'to'):''}</div><div class="flip"><div class="back"></div><div class="front card ${kind(c)}">${cardInner(shown.id, false)}</div></div>`;
   document.body.append(el);
-  el.firstChild.animate([{ transform:'translateY(260px) scale(.3) rotateY(0)' }, { transform:'translateY(0) scale(1) rotateY(0)', offset:.4 }, { transform:'rotateY(180deg)' }], { duration:750, fill:'forwards', easing:'ease-out' });
+  el.querySelector('.flip').animate([{ transform:'translateY(260px) scale(.3) rotateY(0)' }, { transform:'translateY(0) scale(1) rotateY(0)', offset:.4 }, { transform:'rotateY(180deg)' }], { duration:750, fill:'forwards', easing:'ease-out' });
   el.animate([{ opacity:1 }, { opacity:1, offset:.85 }, { opacity:0 }], { duration:2200, fill:'forwards' }).onfinish = () => el.remove();
 }
 // ---------- ลูกเต๋า / เหรียญ ----------
